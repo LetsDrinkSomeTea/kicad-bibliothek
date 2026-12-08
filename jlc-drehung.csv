@@ -1,0 +1,9 @@
+Art,Muster,Korrektur,geprüft,Hinweis
+lcsc,C841192,270,2026-12-08,RT9080-33GJ5 (TSOT-23-5): JLC-Modell sonst um 90° quer
+lcsc,C351410,270,2026-12-08,DW01A (SOT-23-6): JLC-Modell sonst um 90° quer
+lcsc,C7519,270,2026-12-08,USBLC6-2SC6 (SOT-23-6): JLC-Modell sonst um 90° quer
+footprint,^SOT-23(-\d)?$,180,2026-12-08,"SOT-23-3/5/6 allgemein (geprüft: AO3401A, MMBT5551, MMBT5401, FS8205A, SN74LV1T34)"
+footprint,^SOIC-,270,2026-12-08,TP4056 (SOIC-8-EP) und HX711 (SOIC-16)
+footprint,^LED_WS2812B_PLCC4,180,2026-12-08,WS2812B-V6
+footprint,^PinSocket_1x\d+_P2.54mm_Horizontal,270,2026-12-08,PM254-1-06-W-8.5; Position = Mitte der Pinreihe
+footprint,^JST_ZH_.*_Vertical,180,,B4B-ZR geschätzt (Körperseite); Position = Mitte der Pinreihe
