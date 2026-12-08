@@ -9,7 +9,7 @@ Erfahrungswerte für die JLCPCB-Bestückung. Nickname in KiCad: **`ldst`**. Alle
 | `ldst.pretty/` | Footprints: eigene/LCSC-Teile und Kopien der genutzten KiCad-Stock-Footprints |
 | `3dmodels/` | 3D-Modelle zu eigenen Footprints |
 | `jlc-drehung.csv` | Drehkorrektur für die JLC-Bestückung (CPL) je LCSC-Teil oder Footprint, mit Prüfdatum |
-| `tools/` | `aus_projekt.py` (Bauteile eines Projekts übernehmen), `katalog.py` (KATALOG.md erzeugen) |
+| `tools/` | `aus_projekt.py` (Bauteile eines Projekts übernehmen), `pruefen.py` (Pins ↔ Pads, Footprints vorhanden), `katalog.py` (KATALOG.md erzeugen) |
 
 ## In einem Projekt einbinden
 
@@ -40,7 +40,7 @@ CI oder headless), und ein Footprint ändert sich nicht unbemerkt mit einem KiCa
 - **Format:** KiCad 10 stabil. Dateien aus einem KiCad-Nightly vor dem Commit nicht speichern
   (Prüfen: `docker run --rm -v $PWD:/bib kicad/kicad:10.0 kicad-cli sym export svg -o /tmp /bib/ldst.kicad_sym`).
 - **Neues Teil:** Footprint gegen das Datenblatt prüfen (Pin 1, Pad-Maße, Polung), Symbol mit `Footprint`, `MPN`,
-  `LCSC` und `Datasheet` anlegen, `python3 tools/katalog.py` ausführen.
+  `LCSC` und `Datasheet` anlegen, `python3 tools/pruefen.py && python3 tools/katalog.py` ausführen.
 - **Aus einem Projekt übernehmen:** `python3 tools/aus_projekt.py --sch … --bom … --mpn … --fp-lib <alter-nickname>`.
 - **JLC-Drehung:** nach jeder Bestellung die Bestückungsvorschau mit `jlc-drehung.csv` abgleichen; ein Eintrag
   `lcsc` gilt vor `footprint`, leeres Prüfdatum = geschätzt. Teile ohne Eintrag brauchen 0°

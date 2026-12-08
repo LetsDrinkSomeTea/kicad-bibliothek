@@ -3,7 +3,8 @@
 
 Atomar heißt: Symbol, Footprint, Hersteller-Teilenummer (MPN) und LCSC-Nummer gehören fest zusammen.
 Quelle der Grafik ist das im Schaltplan eingebettete Symbol (lib_symbols), also auch für Symbole aus
-Stock-Bibliotheken oder alten Importen. Vorhandene Symbole gleichen Namens werden ersetzt.
+Stock-Bibliotheken oder alten Importen. Vorhandene Symbole bleiben, außer mit --ersetzen.
+Danach prüfen: Pins des Symbols = Pads des Footprints (tools/pruefen.py).
 
     python3 tools/aus_projekt.py --sch a.kicad_sch [b.kicad_sch ...] --bom a_bom.csv [b_bom.csv ...] \
         [--mpn lcsc-bom.csv] [--fp-lib waage]
@@ -39,6 +40,8 @@ def name_for(val, fp, mpn, ref):
 def instances(sch_files):
     """Referenz -> (lib_id, lib_symbols-Eintrag)"""
     out = {}
+    projekte = {os.path.basename(f)[:-10] for f in sch_files
+                if os.path.exists(f[:-10] + '.kicad_pro')}
     for f in sch_files:
         tree = load(f)
         root = tree[0] if isinstance(tree[0], list) else tree
@@ -47,10 +50,13 @@ def instances(sch_files):
             lid = find(s, 'lib_id')
             if not lid:
                 continue
-            refs = {str(prop(s, 'Reference')[2])}
-            for w in walk(s):  # hierarchische Instanzen
-                if w and w[0] == 'reference':
-                    refs.add(str(w[1]))
+            # Referenz aus den Instanzen (hierarchische Blätter), sonst aus der Eigenschaft
+            # (veraltete Instanzen anderer Projekte, z. B. project "", werden ignoriert)
+            refs = set()
+            for pr in findall(find(s, 'instances') or [], 'project'):
+                if str(pr[1]) in projekte:
+                    refs |= {str(w[1]) for w in walk(pr) if w and w[0] == 'reference'}
+            refs = refs or {str(prop(s, 'Reference')[2])}
             for r in refs:
                 if not r.endswith('?'):
                     out[r] = (str(lid[1]), libsyms.get(lid[1]))
@@ -97,6 +103,7 @@ def main():
     ap.add_argument('--sch', nargs='+', required=True)
     ap.add_argument('--bom', nargs='+', required=True)
     ap.add_argument('--mpn')
+    ap.add_argument('--ersetzen', action='store_true', help='vorhandene Symbole gleichen Namens überschreiben')
     ap.add_argument('--fp-lib', default=None, help='Footprint-Bibliothek im Projekt, wird zu ldst: umbenannt')
     a = ap.parse_args()
 
@@ -127,6 +134,8 @@ def main():
             m = mpn.get(r['LCSC'], '')
             n = name_for(r['Wert'], fp, m, ref)
             s = atomic(inst[ref][1], inst[ref][0], n, r['Wert'], fp, r['LCSC'], m)
+            if n in have and not a.ersetzen:
+                continue  # gepflegte Symbole bleiben (z. B. USB-C mit passendem 16-Pin-Symbol)
             if n in have:
                 lib[lib.index(have[n])] = s
             else:
